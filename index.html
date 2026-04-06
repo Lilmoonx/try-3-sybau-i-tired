@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowRead ✨</title>
+<style>
+  :root {
+    --bg: #fff3f6;
+    --text: #333;
+    --highlight: #ff6f61;
+  }
+
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin:0;
+    padding:20px;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  h1 { text-align:center; font-size:2.5em; margin-bottom:10px; }
+  textarea { width:100%; height:150px; font-size:18px; padding:10px; border-radius:10px; border:2px solid #ffb6b9; margin-bottom:10px; resize:none; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px; justify-content:center; }
+  button { padding:10px 15px; border:none; border-radius:10px; cursor:pointer; background:#ffb6b9; color:white; font-weight:bold; }
+  button:hover { transform:scale(1.05); }
+
+  #output { min-height:150px; padding:15px; border-radius:10px; background: #ffecec; font-size:22px; line-height:1.8; }
+  #games { margin-top:20px; text-align:center; }
+  .game-btn { margin:5px; padding:8px 12px; border-radius:10px; background:#fddde6; cursor:pointer; }
+  .theme-select { margin-bottom:15px; text-align:center; }
+  select { padding:8px 10px; border-radius:8px; border:2px solid #ffb6b9; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<h1>FlowRead ✨</h1>
+
+<div class="theme-select">
+  Theme: 
+  <select id="themeSelect">
+    <option value="pink">Light Pink</option>
+    <option value="blue">Light Blue</option>
+    <option value="midnight">Midnight</option>
+    <option value="dark">Dark</option>
+    <option value="white">White</option>
+  </select>
+</div>
+
+<textarea id="inputText" placeholder="Paste text here..."></textarea>
+
+<div class="controls">
+  <button onclick="applySpacing()">Add Spacing</button>
+  <button onclick="highlightLetters()">Highlight Letters</button>
+  <button onclick="readAloud()">Soft Voice Read</button>
+  <button onclick="clearOutput()">Clear</button>
+</div>
+
+<div id="output"></div>
+
+<div id="games">
+  <h2>Mini Games 🎮</h2>
+  <button class="game-btn" onclick="typingGame()">Typing Fun</button>
+  <button class="game-btn" onclick="memoryGame()">Memory Game</button>
+</div>
+
+<script>
+const output = document.getElementById('output');
+const input = document.getElementById('inputText');
+const themeSelect = document.getElementById('themeSelect');
+
+themeSelect.addEventListener('change', () => {
+  const t = themeSelect.value;
+  switch(t) {
+    case 'pink': document.documentElement.style.setProperty('--bg','#fff3f6'); document.documentElement.style.setProperty('--text','#333'); break;
+    case 'blue': document.documentElement.style.setProperty('--bg','#e0f7ff'); document.documentElement.style.setProperty('--text','#003366'); break;
+    case 'midnight': document.documentElement.style.setProperty('--bg','#2c2c54'); document.documentElement.style.setProperty('--text','#fff'); break;
+    case 'dark': document.documentElement.style.setProperty('--bg','#1e1e1e'); document.documentElement.style.setProperty('--text','#f5f5f5'); break;
+    case 'white': document.documentElement.style.setProperty('--bg','#ffffff'); document.documentElement.style.setProperty('--text','#000'); break;
+  }
+});
+
+function applySpacing() {
+  let text = input.value;
+  text = text.replace(/(.{1})/g, '$1 ');
+  output.innerHTML = text;
+}
+
+function highlightLetters() {
+  let text = input.value;
+  text = text.replace(/[bdpq]/gi, match => `<span style="color:var(--highlight); font-weight:bold">${match}</span>`);
+  output.innerHTML = text;
+}
+
+function readAloud() {
+  let text = input.value;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.pitch = 1.2;
+  utter.rate = 0.9;
+  // pick soft girl voice if available
+  const voices = speechSynthesis.getVoices();
+  const girlVoice = voices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha'));
+  if(girlVoice) utter.voice = girlVoice;
+  speechSynthesis.speak(utter);
+}
+
+function clearOutput() {
+  output.innerHTML = '';
+}
+
+// Mini Games
+function typingGame() {
+  const phrase = "The quick brown fox jumps over the lazy dog";
+  const user = prompt(`Type this phrase as fast as you can:\n\n"${phrase}"`);
+  if(user===phrase) alert("Amazing! Perfect typing ");
+  else alert("Try again! Keep practicing 💕");
+}
+
+function memoryGame() {
+  const nums = Array.from({length:5},()=>Math.floor(Math.random()*9));
+  alert("Memorize these numbers: " + nums.join(" "));
+  setTimeout(()=> {
+    const ans = prompt("Enter the numbers you remember:");
+    if(ans === nums.join("")) alert("Wow! Perfect memory 🌟");
+    else alert(`Close! The numbers were ${nums.join("")}`);
+  },2000);
+}
+
+// live update
+input.addEventListener('input', () => {
+  output.innerHTML = input.value;
+});
+</script>
+
+</body>
+</html>
